@@ -5,17 +5,17 @@
 	<key>entry</key>
 	<dict>
 		<key>bundle</key>
-		<string>little12prefs</string>
+		<string>Little16</string>
 		<key>cell</key>
 		<string>PSLinkCell</string>
 		<key>detail</key>
-		<string>L12PrefsListController</string>
+		<string>L16RootListController</string>
 		<key>icon</key>
 		<string>icon.png</string>
 		<key>isController</key>
 		<true/>
 		<key>label</key>
-		<string>Little12</string>
+		<string>Little16</string>
 	</dict>
 </dict>
 </plist>

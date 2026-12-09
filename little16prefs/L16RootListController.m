@@ -1,0 +1,404 @@
+#include "L16RootListController.h"
+#import <Foundation/Foundation.h>
+
+#include <rootless.h>
+
+static CFStringRef const kLittle16PreferencesDomain = CFSTR("com.zorth64.little16");
+static CFStringRef const kLittle16PreferencesChangedNotification = CFSTR("com.zorth64.little16/preferences.changed");
+
+static BOOL Little16PreferenceBool(NSString *key, BOOL fallback) {
+    CFPropertyListRef value = CFPreferencesCopyAppValue((__bridge CFStringRef)key, kLittle16PreferencesDomain);
+    if (!value) {
+        return fallback;
+    }
+
+    BOOL result = [(__bridge id)value boolValue];
+    CFRelease(value);
+    return result;
+}
+
+#define ButtonColor [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull traitCollection) { \
+    if (traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark) { \
+        return [UIColor colorWithRed:60/255.0f green:170/255.0f blue:1.0f alpha:1.0f]; \
+    } else { \
+        return [UIColor colorWithRed:30/255.0f green:130/255.0f blue:220/255.0f alpha:1.0f]; \
+    } \
+}]
+
+#define AccentColor [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull traitCollection) { \
+    if (traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark) { \
+        return [UIColor colorWithRed:60/255.0f green:170/255.0f blue:1.0f alpha:1.0f]; \
+    } else { \
+        return [UIColor colorWithRed:0.0f green:142/255.0f blue:240/255.0f alpha:1.0f]; \
+    } \
+}]
+
+@interface L16RootListController ()
+@property (nonatomic, strong) NSMutableDictionary<NSString *, PSSpecifier *> *savedSpecifiers;
+@end
+
+@implementation L16RootListController
+
+@synthesize respringButton;
+
+- (instancetype)init {
+    self = [super init];
+
+    if (self) {
+		NSBundle *bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/PreferenceBundles/Little16.bundle")];
+		
+        self.respringButton = [[UIBarButtonItem alloc] initWithTitle:@"Respring"
+                                    style:UIBarButtonItemStylePlain
+                                    target:self
+                                    action:@selector(respring:)];
+        self.navigationItem.rightBarButtonItem = self.respringButton;
+        self.navigationItem.titleView = [UIView new];
+        self.titleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0,0,10,10)];
+        self.titleLabel.font = [UIFont boldSystemFontOfSize:17];
+        self.titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        self.titleLabel.text = @"Little16";
+        [self.navigationItem.titleView addSubview:self.titleLabel];
+    
+        self.iconView = [[UIImageView alloc] initWithFrame:CGRectMake(0,0,10,10)];
+        self.iconView.contentMode = UIViewContentModeScaleAspectFit;
+		NSString *iconPath = [bundle pathForResource:@"icon@3x" ofType:@"png"];
+        self.iconView.image = [UIImage imageWithContentsOfFile:iconPath];
+        self.iconView.translatesAutoresizingMaskIntoConstraints = NO;
+        self.iconView.alpha = 0.0;
+        [self.navigationItem.titleView addSubview:self.iconView];
+
+        self.headerView = [[UIView alloc] initWithFrame:CGRectMake(0,0,200,200)];
+        UIImageView *headerImageView = [[UIImageView alloc] initWithFrame:CGRectMake(0,0,200,200)];
+        headerImageView.contentMode = UIViewContentModeScaleAspectFill;
+		NSString *imagePath = [bundle pathForResource:@"Banner" ofType:@"png"];
+        headerImageView.image = [UIImage imageWithContentsOfFile:imagePath];
+        headerImageView.translatesAutoresizingMaskIntoConstraints = NO;
+        [self.headerView addSubview:headerImageView];
+    
+        [NSLayoutConstraint activateConstraints:@[
+            [self.titleLabel.topAnchor constraintEqualToAnchor:self.navigationItem.titleView.topAnchor],
+            [self.titleLabel.leadingAnchor constraintEqualToAnchor:self.navigationItem.titleView.leadingAnchor],
+            [self.titleLabel.trailingAnchor constraintEqualToAnchor:self.navigationItem.titleView.trailingAnchor],
+            [self.titleLabel.bottomAnchor constraintEqualToAnchor:self.navigationItem.titleView.bottomAnchor],
+            [self.iconView.topAnchor constraintEqualToAnchor:self.navigationItem.titleView.topAnchor],
+            [self.iconView.leadingAnchor constraintEqualToAnchor:self.navigationItem.titleView.leadingAnchor],
+            [self.iconView.trailingAnchor constraintEqualToAnchor:self.navigationItem.titleView.trailingAnchor],
+            [self.iconView.bottomAnchor constraintEqualToAnchor:self.navigationItem.titleView.bottomAnchor],
+            [headerImageView.topAnchor constraintEqualToAnchor:self.headerView.topAnchor],
+            [headerImageView.leadingAnchor constraintEqualToAnchor:self.headerView.leadingAnchor],
+            [headerImageView.trailingAnchor constraintEqualToAnchor:self.headerView.trailingAnchor],
+            [headerImageView.bottomAnchor constraintEqualToAnchor:self.headerView.bottomAnchor],
+        ]];
+    }
+
+    return self;
+}
+
+- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
+    CGFloat const offsetY = scrollView.contentOffset.y;
+
+    if (offsetY > 60) {
+        [UIView animateWithDuration:0.2 animations:^{
+            self.iconView.alpha = 1.0;
+            self.titleLabel.alpha = 0.0;
+        }];
+    } else {
+        [UIView animateWithDuration:0.2 animations:^{
+            self.iconView.alpha = 0.0;
+            self.titleLabel.alpha = 1.0;
+        }];
+    }
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    tableView.tableHeaderView = self.headerView;
+    return [super tableView:tableView cellForRowAtIndexPath:indexPath];
+}
+
+- (NSArray *)specifiers {
+    if (!_specifiers) {
+        _specifiers = [[self loadSpecifiersFromPlistName:@"Root" target:self] mutableCopy];
+        self.savedSpecifiers = [NSMutableDictionary dictionary];
+
+        for (PSSpecifier *specifier in _specifiers) {
+            NSString *identifier = specifier.properties[@"id"];
+            if (identifier) {
+                self.savedSpecifiers[identifier] = specifier;
+            }
+        }
+    }
+
+    return _specifiers;
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+	
+    [[UISwitch appearanceWhenContainedInInstancesOfClasses:@[self.class]] setOnTintColor:AccentColor];
+    [[UISlider appearanceWhenContainedInInstancesOfClasses:@[self.class]] setTintColor:AccentColor];
+	
+	UIColor *navBarColor = [UIColor colorWithDynamicProvider:^UIColor * _Nonnull(UITraitCollection * _Nonnull traitCollection) {
+	    if (traitCollection.userInterfaceStyle == UIUserInterfaceStyleDark) {
+	        return [UIColor colorWithRed:0.0f green:143/255.0f blue:1.0f alpha:1.0f];
+	    } else {
+	        return [UIColor colorWithRed:80/255.0f green:170/255.0f blue:1.0f alpha:1.0f];
+	    }
+	}];
+	
+	self.navigationController.navigationController.navigationBar.tintColor = navBarColor;
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+	
+    self.navigationController.navigationController.navigationBar.tintColor = nil;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    [self updateDependentSpecifiersAnimated:NO];
+}
+
+- (void)updateDependentSpecifiersAnimated:(BOOL)animated {
+    [self specifiers];
+
+    PSSpecifier *cornerRadiusSlider = self.savedSpecifiers[@"cornerRadiusSlider"];
+    if (!Little16PreferenceBool(@"roundedCornersEnabled", YES)) {
+        if ([self containsSpecifier:cornerRadiusSlider]) {
+            [self removeContiguousSpecifiers:@[cornerRadiusSlider] animated:animated];
+        }
+    } else if (![self containsSpecifier:cornerRadiusSlider]) {
+        [self insertContiguousSpecifiers:@[cornerRadiusSlider]
+                       afterSpecifierID:@"roundedCornersEnabled"
+                               animated:animated];
+    }
+
+    PSSpecifier *reachabilitySlider = self.savedSpecifiers[@"reachabilitySwipeHeightSlider"];
+    if (!Little16PreferenceBool(@"reachabilityEnabled", YES)) {
+        if ([self containsSpecifier:reachabilitySlider]) {
+            [self removeContiguousSpecifiers:@[reachabilitySlider] animated:animated];
+        }
+    } else if (![self containsSpecifier:reachabilitySlider]) {
+        [self insertContiguousSpecifiers:@[reachabilitySlider]
+                       afterSpecifierID:@"reachabilityEnabled"
+                               animated:animated];
+    }
+}
+
+- (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier {
+    [super setPreferenceValue:value specifier:specifier];
+    CFPreferencesAppSynchronize(kLittle16PreferencesDomain);
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), kLittle16PreferencesChangedNotification, NULL, NULL, YES);
+
+    NSString *key = specifier.properties[@"key"];
+    if ([key isEqualToString:@"roundedCornersEnabled"] || [key isEqualToString:@"reachabilityEnabled"]) {
+        [self updateDependentSpecifiersAnimated:YES];
+    }
+}
+
+- (void)resetPreferences {
+    NSArray<NSString *> *keys = @[
+        @"enabled", @"homeGesturesEnabled", @"lockScreenLayoutEnabled", @"quickActionsEnabled",
+        @"hideBackNavigationEnabled", @"fakeIslandEnabled",
+        @"roundedCornersEnabled", @"cornerRadius", @"modernStatusBarEnabled",
+        @"homeScreenLayoutEnabled", @"reachabilityEnabled",
+        @"reachabilitySwipeHeight", @"iPadSwitcherEnabled", @"floatingDockEnabled",
+        @"controlCenterEnabled"
+    ];
+
+    for (NSString *key in keys) {
+        CFPreferencesSetAppValue((__bridge CFStringRef)key, NULL, kLittle16PreferencesDomain);
+    }
+
+    CFPreferencesAppSynchronize(kLittle16PreferencesDomain);
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), kLittle16PreferencesChangedNotification, NULL, NULL, YES);
+    _specifiers = nil;
+    self.savedSpecifiers = nil;
+    [self reloadSpecifiers];
+}
+
+- (void)respring {
+    pid_t pid;
+    const char *args[] = {"killall", "SpringBoard", NULL};
+    const char *killallPath = [[NSFileManager defaultManager] fileExistsAtPath:@"/usr/bin/killall"] ? "/usr/bin/killall" : "/var/jb/usr/bin/killall";
+    posix_spawn(&pid, killallPath, NULL, NULL, (char * const *)args, NULL);
+}
+
+- (void)respring:(id)sender {
+    pid_t pid;
+    const char *args[] = {"killall", "SpringBoard", NULL};
+    const char *killallPath = [[NSFileManager defaultManager] fileExistsAtPath:@"/usr/bin/killall"] ? "/usr/bin/killall" : "/var/jb/usr/bin/killall";
+    posix_spawn(&pid, killallPath, NULL, NULL, (char * const *)args, NULL);
+}
+@end
+
+@implementation L16AppearanceTypeStackView
+
+- (L16AppearanceTypeStackView *)initWithType:(int)type forController:(L16AppearanceSelectionTableCell *)controller withImage:(UIImage *)image andText:(NSString *)text andSpecifier:(PSSpecifier *)specifier {
+    self = [super init];
+    if (self) {
+        self.type = type;
+        self.hostController = controller;
+
+        self.key = specifier.properties[@"key"];
+        self.postNotification = specifier.properties[@"PostNotification"];
+        self.tintColor = specifier.properties[@"tintColor"];
+
+        self.feedbackGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
+        [self.feedbackGenerator prepare];
+        
+        self.axis = UILayoutConstraintAxisVertical;
+        self.alignment = UIStackViewAlignmentCenter;
+        self.distribution = UIStackViewDistributionEqualSpacing;
+        self.spacing = 8;
+        self.translatesAutoresizingMaskIntoConstraints = false;
+
+        self.iconView = [[UIImageView alloc] init];
+        self.iconView.clipsToBounds = YES;
+        self.iconView.contentMode = UIViewContentModeScaleAspectFit;
+        self.iconView.translatesAutoresizingMaskIntoConstraints = false;
+        self.iconView.image = image;
+
+        [self addArrangedSubview:self.iconView];
+        [self.iconView.widthAnchor constraintEqualToConstant:60].active = true;
+
+        self.captionLabel = [[UILabel alloc] init];
+        self.captionLabel.text = text;
+        [self.captionLabel setFont:[UIFont systemFontOfSize:17.0f]];
+        [self.captionLabel.heightAnchor constraintEqualToConstant:20].active = true;
+
+        [self addArrangedSubview:self.captionLabel];
+
+        [self.captionLabel setTextColor:[UIColor labelColor]];
+
+        self.checkmarkButton = [UIButton buttonWithType:UIButtonTypeCustom];
+        self.checkmarkButton.translatesAutoresizingMaskIntoConstraints = false;
+		
+
+        CFStringRef key = (__bridge CFStringRef)specifier.properties[@"key"];
+		CFPropertyListRef value = CFPreferencesCopyAppValue(key, kLittle16PreferencesDomain);
+		
+		BOOL currentValue = value
+		    ? [(__bridge id)value boolValue]
+		    : [specifier.properties[@"default"] boolValue];
+		
+		if (value) {
+		    CFRelease(value);
+		}
+		
+		self.checkmarkButton.selected = currentValue == (self.type == 1);
+
+
+        self.checkmarkButton.tintColor = (self.checkmarkButton.selected) ? (self.tintColor ? [UIColor colorFromHexString:self.tintColor] : AccentColor) : [UIColor systemGrayColor];
+        [self.checkmarkButton.heightAnchor constraintEqualToConstant:22].active = true;
+        [self.checkmarkButton.widthAnchor constraintEqualToConstant:22].active = true;
+
+        [self.checkmarkButton setImage:[[UIImage kitImageNamed:@"UIRemoveControlMultiNotCheckedImage.png"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateNormal];
+        [self.checkmarkButton setImage:[[UIImage kitImageNamed:@"UITintedCircularButtonCheckmark.png"] imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate] forState:UIControlStateSelected];
+        [self.checkmarkButton addTarget:self action:@selector(buttonTapped) forControlEvents:UIControlEventTouchUpInside];
+        [self addArrangedSubview:self.checkmarkButton];
+
+        self.tapGestureRecognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(buttonTapped:)];
+        self.tapGestureRecognizer.minimumPressDuration = 0;
+        [self setUserInteractionEnabled:true];
+        [self addGestureRecognizer:self.tapGestureRecognizer];
+    }
+
+    return self;
+}
+
+- (void)buttonTapped:(UILongPressGestureRecognizer *)sender {
+    if(sender.state == UIGestureRecognizerStateBegan) {
+        [UIView animateWithDuration:0.1 delay:0 options:UIViewAnimationOptionCurveEaseInOut animations:^{
+            self.alpha = 0.5;
+        } completion:^(BOOL finished) {}];
+    } else if (sender.state == UIGestureRecognizerStateEnded) {
+        [UIView animateWithDuration:0.1 delay:0 options:UIViewAnimationOptionCurveEaseInOut animations:^{
+            self.alpha = 1;
+            [self.hostController updateForType:self.type];
+        } completion:^(BOOL finished) {}];
+
+        [self.feedbackGenerator impactOccurred];
+
+        CFPreferencesSetAppValue(
+		    (__bridge CFStringRef)self.key,
+		    self.type == 1 ? kCFBooleanTrue : kCFBooleanFalse,
+		    kLittle16PreferencesDomain
+		);
+		
+		CFPreferencesAppSynchronize(kLittle16PreferencesDomain);
+
+        if(self.postNotification) {
+            CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), (__bridge CFStringRef)self.postNotification, NULL, NULL, true);
+        }
+    }
+}
+
+@end
+
+@implementation L16AppearanceSelectionTableCell
+
+- (L16AppearanceSelectionTableCell *)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier specifier:(PSSpecifier *)specifier {
+    self = [super initWithStyle:style reuseIdentifier:reuseIdentifier specifier:specifier];
+
+    if (self) {
+        NSBundle *prefsBundle = [NSBundle bundleForClass:[specifier.target class]];
+        self.options = specifier.properties[@"options"];
+
+        self.containerStackView = [[UIStackView alloc] init];
+        self.containerStackView.axis = UILayoutConstraintAxisHorizontal;
+        self.containerStackView.alignment = UIStackViewAlignmentCenter;
+        self.containerStackView.distribution = UIStackViewDistributionEqualSpacing;
+        self.containerStackView.spacing = 60;
+        self.containerStackView.translatesAutoresizingMaskIntoConstraints = false;
+
+        for (NSDictionary *option in self.options) {
+            L16AppearanceTypeStackView *stackView = [[L16AppearanceTypeStackView alloc] initWithType:[self.options indexOfObject:option] 
+                                                                                  forController:self 
+                                                                                  withImage:[UIImage imageNamed:option[@"image"] inBundle:prefsBundle compatibleWithTraitCollection:NULL]
+                                                                                  andText:option[@"text"]
+                                                                                  andSpecifier:specifier];
+            [self.containerStackView addArrangedSubview:stackView];
+            [stackView.topAnchor constraintEqualToAnchor:self.containerStackView.topAnchor constant:16].active = true;
+            [stackView.bottomAnchor constraintEqualToAnchor:self.containerStackView.bottomAnchor constant:-16].active = true;
+        }
+
+        [self.contentView addSubview:self.containerStackView];
+
+        [self.containerStackView.heightAnchor constraintEqualToAnchor:self.heightAnchor].active = true;
+        [self.containerStackView.centerXAnchor constraintEqualToAnchor:self.centerXAnchor].active = true;
+        [self.containerStackView.centerYAnchor constraintEqualToAnchor:self.centerYAnchor].active = true;
+    }
+
+    return self;
+}
+
+- (L16AppearanceSelectionTableCell *)initWithSpecifier:(PSSpecifier *)specifier {
+    self = [self initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"L16AppearanceSelectionTableCell" specifier:specifier];
+    return self;
+}
+
+- (void)updateForType:(int)type {
+    for (L16AppearanceTypeStackView *subview in self.containerStackView.arrangedSubviews) {
+        subview.checkmarkButton.selected = subview.type == type;
+        subview.checkmarkButton.tintColor = (subview.checkmarkButton.selected) ? (subview.tintColor ? [UIColor colorFromHexString:subview.tintColor] : AccentColor) : [UIColor systemGrayColor];
+    }
+}
+
+@end
+
+@implementation L16PSButtonCell
+
+- (void)refreshCellContentsWithSpecifier:(PSSpecifier *)specifier {
+    [super refreshCellContentsWithSpecifier:specifier];
+    
+    self.titleLabel.textColor = ButtonColor;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    self.titleLabel.textColor = ButtonColor;
+}
+
+@end
+

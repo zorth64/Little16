@@ -1,12 +1,9 @@
-Package: com.ryannair05.little12
-Name: Little12
-Depends: mobilesubstrate, preferenceloader, firmware (>= 11.0)
-Version: 1.0.1
-Architecture: iphoneos-arm
-Description: iPhone 12 gestures and more for iOS 14
-Maintainer: Ryan Nair
-Author: Ryan Nair
+Package: com.zorth64.little16
+Name: Little16
+Depends: mobilesubstrate, preferenceloader
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Modern gestures and look for older iPhones
+Maintainer: zorth64
+Author: zorth64
 Section: Tweaks
-Replaces: com.binksalex.fluidify, com.hius.halfipad, com.VitaTaf.HomeGesture, com.ioscreatix.littlex, com.ryannair05.little11
-Provides: com.hius.gesturesi11, com.hius.halfipad, com.VitaTaf.HomeGesture, com.ioscreatix.littlex, com.ryannair05.little11
-Conflicts: com.hius.gesturesi11, com.hius.halfipad, com.VitaTaf.HomeGesture, com.ioscreatix.littlex, com.duraidabdul.neptune

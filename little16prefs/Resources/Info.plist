@@ -3,22 +3,20 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>English</string>
+	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>little12prefs</string>
+	<string>Little16</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.binksalex.little11prefs</string>
+	<string>com.zorth64.little16.preferences</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
-	<key>CFBundleSignature</key>
-	<string>????</string>
-	<key>CFBundleVersion</key>
 	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
 	<key>NSPrincipalClass</key>
-	<string>LXSRootListController</string>
+	<string>L16RootListController</string>
 </dict>
 </plist>

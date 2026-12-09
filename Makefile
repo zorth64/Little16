@@ -1,20 +1,20 @@
 FINALPACKAGE = 1
 
-export TARGET = iphone:clang:13.5:14.0
+THEOS_PACKAGE_SCHEME = rootless
+
+export TARGET = iphone:clang:14.5
 export ADDITIONAL_CFLAGS = -DTHEOS_LEAN_AND_MEAN -fobjc-arc
+
+THEOS_PLATFORM_SDK_ROOT = $(THEOS)/sdks
+SDKVERSION = 14.5
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = Little12SpringBoard Little12UIKit
-Little12SpringBoard_FILES = TweakSpring.xm
-Little12UIKit_FILES = TweakUI.xm
-Little12UIKit_WEAK_LIBRARIES = $(THEOS_LIBRARY_PATH)/libhooker.dylib
+TWEAK_NAME = Little16
+Little16_FILES = Tweak.xm
 
 ARCHS = arm64 arm64e
 
 include $(THEOS_MAKE_PATH)/tweak.mk
-
-after-install::
-	install.exec "killall -9 SpringBoard"
-SUBPROJECTS += little12prefs
+SUBPROJECTS += little16prefs
 include $(THEOS_MAKE_PATH)/aggregate.mk

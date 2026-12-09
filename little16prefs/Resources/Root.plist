@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>title</key>
+	<string>Little16</string>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string> </string>
+			<key>label</key>
+			<string> </string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSDefaultCell</string>
+			<key>cellClass</key>
+			<string>L16AppearanceSelectionTableCell</string>
+			<key>options</key>
+			<array>
+				<dict>
+					<key>text</key>
+					<string>Disabled</string>
+					<key>image</key>
+					<string>oldiPhone</string>
+				</dict>
+				<dict>
+					<key>text</key>
+					<string>Enabled</string>
+					<key>image</key>
+					<string>newiPhone</string>
+				</dict>
+			</array>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>height</key>
+			<integer>200</integer>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Gestures</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>homeGesturesEnabled</string>
+			<key>label</key>
+			<string>Home Bar</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>controlCenterEnabled</string>
+			<key>label</key>
+			<string>Control Center</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>reachabilityEnabled</string>
+			<key>key</key>
+			<string>reachabilityEnabled</string>
+			<key>label</key>
+			<string>Reachability</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>80</integer>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>reachabilitySwipeHeightSlider</string>
+			<key>isSegmented</key>
+			<true/>
+			<key>key</key>
+			<string>reachabilitySwipeHeight</string>
+			<key>label</key>
+			<string>Minimum height for Reachability</string>
+			<key>min</key>
+			<integer>40</integer>
+			<key>max</key>
+			<integer>100</integer>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Status Bar</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>modernStatusBarEnabled</string>
+			<key>label</key>
+			<string>Modern Status Bar</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>fakeIslandEnabled</string>
+			<key>label</key>
+			<string>Show Fake Dynamic Island</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>hideBackNavigationEnabled</string>
+			<key>label</key>
+			<string>Hide Breadcrumbs</string>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>iPad Settings</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>iPadSwitcherEnabled</string>
+			<key>label</key>
+			<string>iPad App Switcher</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>floatingDockEnabled</string>
+			<key>label</key>
+			<string>iPad Dock</string>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Lock Screen</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>lockScreenLayoutEnabled</string>
+			<key>label</key>
+			<string>Fix Lock Screen Layout</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>quickActionsEnabled</string>
+			<key>label</key>
+			<string>Show Quick Actions</string>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Home Screen</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>homeScreenLayoutEnabled</string>
+			<key>label</key>
+			<string>Fix Home Screen Layout</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Screen</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>roundedCornersEnabled</string>
+			<key>key</key>
+			<string>roundedCornersEnabled</string>
+			<key>label</key>
+			<string>Rounded Corners</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>30</integer>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>cornerRadiusSlider</string>
+			<key>isSegmented</key>
+			<true/>
+			<key>key</key>
+			<string>roundedCornerRadius</string>
+			<key>label</key>
+			<string>Rounded Corner Radius</string>
+			<key>min</key>
+			<integer>10</integer>
+			<key>max</key>
+			<integer>40</integer>
+			<key>showValue</key>
+			<true/>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Tools</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>respring</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>cellClass</key>
+    		<string>L16PSButtonCell</string>
+			<key>label</key>
+			<string>Respring</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>resetPreferences</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>cellClass</key>
+    		<string>L16PSButtonCell</string>
+			<key>label</key>
+			<string>Reset Preferences</string>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerAlignment</key>
+			<string>1</string>
+			<key>footerText</key>
+			<string>Little16 1.0.0</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerAlignment</key>
+			<string>1</string>
+			<key>footerText</key>
+			<string>© 2026 zorth64</string>
+		</dict>
+	</array>
+</dict>
+</plist>

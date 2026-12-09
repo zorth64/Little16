@@ -1,46 +1,50 @@
-# Little12
+# Little16
 
-Simulate your older iPhone as an iPhone X by enabling iPhone X fluid gestures.
+> Modern gestures and look for older iPhones.
+
+<p align="center"><img src="little16prefs/Resources/icon.png" width="128"></p>
+
+<p align="center"><img src="preview/Little16-screenshots-1.png"></p>
+
+## Features
+
+* Show and enable Home Bar gestures;
+* Enable a split Status Bar, similar to iPhones with a notch;
+* Access the Control Center by swiping over the battery icon in the Status Bar;
+* Option to display a simulated Dynamic Island;
+* Enable the floating Dock and App Switcher, as seen on iPads;
+* Show Quick Action shortcuts on the Lock Screen;
+* Option to apply rounded corners to the screen;
+* And other improvements.
+
+## Preview
+
+<p align="center"><img src="preview/Little16-screenshots-2.png" alt="Preview" /></p>
 
 ## Compatibility
 
-iPhone 6S - iPhone X running iOS 14 or later
+* iPhone running iOS 14 or later;
+* Rootless jailbreak.
 
-## Features - All can be enabled/disabled in settings* :)
-* iPhone X fluid gestures.
-* iPhone X and iPad status bar.
-* iPhone X CC Grabber, Keyboard, and Homebar
-* iPhone X Device Spoofing
-* iPad Dock, App Switcher and Multitasking Features
-* FaceID Padlock
-* Reduce Rows
-* iPhone X rounded switcher and corners
-* Battery Percentage in Battery Icon
-* Bottom Inset
-* iPhone X Coversheet Shortcuts 
-* iPhone 11 Camera UI [Beta]
-* Lightweight with no battery drain.*
+## Tested
+
+* iPhone 8, iOS 16.7.16 (Dopamine).
+
+## Installation
+
+1. Download the `.deb` file from the [releases](https://github.com/zorth64/Little16/releases).
+2. Install Little16.
 
 ## Build
 
-Install [Theos](https://github.com/theos/theos).
-
-Clone the GitHub repository with `git clone https://github.com/ryannair05/Little12.git`.
-
-Run `make package` and it will compile the deb in ./packages/ directory.
+1. Install [Theos](https://github.com/theos/theos).
+2. Clone the GitHub repository with `git clone https://github.com/zorth64/Little16.git`.
+3. Run `make package` and the compiled `.deb` file will be placed in `packages/` directory.
 
 ## Info
-Little12 is a fork of [Little11 by me](https://github.com/ryannair05/Little11).
 
-Developers are free to modify and use the Little11 source in their work in accordance with the GNU General Public License.
+- Little16 is a fork of [Little12](https://github.com/ryannair05/Little11) by Ryan Nair.
+- Developers are free to modify and use the Little16 source code.
 
-Little12 is only partially open source, with it being fully open sourced later in time.
-
-## Credits
-* VitaTaf | [HomeGesture](https://github.com/VitaTaf/HomeGesture)
-* Andrew Wiik | [LittleX](https://github.com/andrewwiik/LittleX)
-* duraidabdul | [Neptune](https://github.com/duraidabdul/Neptune)
-* SniperGER |  [ProudLock2](https://github.com/SniperGER/ProudLock2) 
- 
-
-*All tweaks drain battery life, which is something that can not be avoided; however, Little12 drains less battery compared to similar tweaks.
+## License
+[GNU General Public License](LICENSE)
