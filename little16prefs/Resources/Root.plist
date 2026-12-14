@@ -56,8 +56,10 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
-			<key>key</key>
+			<key>id</key>
 			<string>homeGesturesEnabled</string>
+			<key>key</key>
+			<string>modernGesturesEnabled</string>
 			<key>label</key>
 			<string>Home Bar</string>
 		</dict>
@@ -68,10 +70,26 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>controlCenterGesture</string>
 			<key>key</key>
-			<string>controlCenterEnabled</string>
+			<string>controlCenterGesture</string>
 			<key>label</key>
 			<string>Control Center</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>showDockInApps</string>
+			<key>key</key>
+			<string>showDockInApps</string>
+			<key>label</key>
+			<string>Show Dock in Apps</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -95,7 +113,7 @@
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
 			<key>id</key>
-			<string>reachabilitySwipeHeightSlider</string>
+			<string>reachabilitySwipeHeight</string>
 			<key>isSegmented</key>
 			<true/>
 			<key>key</key>
@@ -123,8 +141,10 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
-			<key>key</key>
+			<key>id</key>
 			<string>modernStatusBarEnabled</string>
+			<key>key</key>
+			<string>modernGesturesEnabled</string>
 			<key>label</key>
 			<string>Modern Status Bar</string>
 		</dict>
@@ -135,6 +155,8 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>fakeIslandEnabled</string>
 			<key>key</key>
 			<string>fakeIslandEnabled</string>
 			<key>label</key>
@@ -147,10 +169,173 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>fixHomeScreenLayout</string>
+			<key>key</key>
+			<string>fixHomeScreenLayout</string>
+			<key>label</key>
+			<string>Fix Home Screen Layout</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>fixLockScreenLayout</string>
+			<key>key</key>
+			<string>fixLockScreenLayout</string>
+			<key>label</key>
+			<string>Fix Lock Screen Layout</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
 			<key>key</key>
 			<string>hideBackNavigationEnabled</string>
 			<key>label</key>
 			<string>Hide Breadcrumbs</string>
+		</dict>
+		
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Dock</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSStaticTextCell</string>
+			<key>label</key>
+			<string>Number of Icons on Dock</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>4</integer>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>numberOfIconsOnDock</string>
+			<key>min</key>
+			<integer>4</integer>
+			<key>max</key>
+			<integer>10</integer>
+			<key>isSegmented</key>
+			<true/>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>floatingDockEnabled</string>
+			<key>key</key>
+			<string>floatingDockEnabled</string>
+			<key>label</key>
+			<string>iPad Dock</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>hideDockBG</string>
+			<key>key</key>
+			<string>hideDockBG</string>
+			<key>label</key>
+			<string>Hide Dock Background</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>hideDockSeparator</string>
+			<key>key</key>
+			<string>hideDockSeparator</string>
+			<key>label</key>
+			<string>Hide Dock Separator</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>floatingDockLibrary</string>
+			<key>key</key>
+			<string>floatingDockLibrary</string>
+			<key>label</key>
+			<string>Show App Library</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>floatingDockRecents</string>
+			<key>key</key>
+			<string>floatingDockRecents</string>
+			<key>label</key>
+			<string>Show Recents</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>3</integer>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>key</key>
+			<string>numberOfRecentsOnDock</string>
+			<key>id</key>
+			<string>numberOfRecentsOnDock</string>
+			<key>min</key>
+			<integer>1</integer>
+			<key>max</key>
+			<integer>3</integer>
+			<key>isSegmented</key>
+			<true/>
+			<key>showValue</key>
+			<true/>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>showDockOnAppSwitcher</string>
+			<key>key</key>
+			<string>showDockOnAppSwitcher</string>
+			<key>label</key>
+			<string>Show Dock on App Switcher</string>
 		</dict>
 		
 		<dict>
@@ -171,18 +356,6 @@
 			<key>label</key>
 			<string>iPad App Switcher</string>
 		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.zorth64.little16</string>
-			<key>key</key>
-			<string>floatingDockEnabled</string>
-			<key>label</key>
-			<string>iPad Dock</string>
-		</dict>
 		
 		<dict>
 			<key>cell</key>
@@ -198,40 +371,9 @@
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
 			<key>key</key>
-			<string>lockScreenLayoutEnabled</string>
-			<key>label</key>
-			<string>Fix Lock Screen Layout</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.zorth64.little16</string>
-			<key>key</key>
 			<string>quickActionsEnabled</string>
 			<key>label</key>
 			<string>Show Quick Actions</string>
-		</dict>
-		
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
-			<string>Home Screen</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.zorth64.little16</string>
-			<key>key</key>
-			<string>homeScreenLayoutEnabled</string>
-			<key>label</key>
-			<string>Fix Home Screen Layout</string>
 		</dict>
 
 		<dict>
@@ -310,7 +452,7 @@
 			<key>footerAlignment</key>
 			<string>1</string>
 			<key>footerText</key>
-			<string>Little16 1.0.0</string>
+			<string>Little16 1.1.0</string>
 		</dict>
 		<dict>
 			<key>cell</key>

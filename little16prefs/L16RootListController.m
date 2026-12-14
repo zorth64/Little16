@@ -6,7 +6,7 @@
 static CFStringRef const kLittle16PreferencesDomain = CFSTR("com.zorth64.little16");
 static CFStringRef const kLittle16PreferencesChangedNotification = CFSTR("com.zorth64.little16/preferences.changed");
 
-static BOOL Little16PreferenceBool(NSString *key, BOOL fallback) {
+static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
     CFPropertyListRef value = CFPreferencesCopyAppValue((__bridge CFStringRef)key, kLittle16PreferencesDomain);
     if (!value) {
         return fallback;
@@ -146,6 +146,8 @@ static BOOL Little16PreferenceBool(NSString *key, BOOL fallback) {
 	}];
 	
 	self.navigationController.navigationController.navigationBar.tintColor = navBarColor;
+	
+	[self resetSpecifiers];
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
@@ -156,33 +158,16 @@ static BOOL Little16PreferenceBool(NSString *key, BOOL fallback) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    [self updateDependentSpecifiersAnimated:NO];
+}
+
+-(void)reloadSpecifiers {
+    [super reloadSpecifiers];
+	
+	[self resetSpecifiers];
 }
 
 - (void)updateDependentSpecifiersAnimated:(BOOL)animated {
     [self specifiers];
-
-    PSSpecifier *cornerRadiusSlider = self.savedSpecifiers[@"cornerRadiusSlider"];
-    if (!Little16PreferenceBool(@"roundedCornersEnabled", YES)) {
-        if ([self containsSpecifier:cornerRadiusSlider]) {
-            [self removeContiguousSpecifiers:@[cornerRadiusSlider] animated:animated];
-        }
-    } else if (![self containsSpecifier:cornerRadiusSlider]) {
-        [self insertContiguousSpecifiers:@[cornerRadiusSlider]
-                       afterSpecifierID:@"roundedCornersEnabled"
-                               animated:animated];
-    }
-
-    PSSpecifier *reachabilitySlider = self.savedSpecifiers[@"reachabilitySwipeHeightSlider"];
-    if (!Little16PreferenceBool(@"reachabilityEnabled", YES)) {
-        if ([self containsSpecifier:reachabilitySlider]) {
-            [self removeContiguousSpecifiers:@[reachabilitySlider] animated:animated];
-        }
-    } else if (![self containsSpecifier:reachabilitySlider]) {
-        [self insertContiguousSpecifiers:@[reachabilitySlider]
-                       afterSpecifierID:@"reachabilityEnabled"
-                               animated:animated];
-    }
 }
 
 - (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier {
@@ -191,19 +176,153 @@ static BOOL Little16PreferenceBool(NSString *key, BOOL fallback) {
     CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), kLittle16PreferencesChangedNotification, NULL, NULL, YES);
 
     NSString *key = specifier.properties[@"key"];
-    if ([key isEqualToString:@"roundedCornersEnabled"] || [key isEqualToString:@"reachabilityEnabled"]) {
-        [self updateDependentSpecifiersAnimated:YES];
+	
+    // if ([key isEqualToString:@"roundedCornersEnabled"] || [key isEqualToString:@"reachabilityEnabled"] || [key isEqualToString:@"floatingDockRecents"]) {
+    //     [self updateDependentSpecifiersAnimated:YES];
+    // }
+	
+	if ([key isEqualToString:@"modernGesturesEnabled"]) {
+		[self reloadSpecifierID:@"modernStatusBarEnabled" animated:YES];
+		[self reloadSpecifierID:@"homeGesturesEnabled" animated:YES];
+		
+		if ([value boolValue]) {
+			BOOL hasSpecID = [self containsSpecifier:self.savedSpecifiers[@"showDockInApps"]];
+			if (![self containsSpecifier:self.savedSpecifiers[@"reachabilityEnabled"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilityEnabled"]]
+	                       afterSpecifierID:hasSpecID ? @"showDockInApps" : @"controlCenterGesture" animated:YES];
+			}
+			
+			if (ReadBoolPreference(@"reachabilityEnabled", NO)) {
+				if (![self containsSpecifier:self.savedSpecifiers[@"reachabilitySwipeHeight"]]) {
+					[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]]
+		                       afterSpecifierID:@"reachabilityEnabled" animated:YES];
+				}
+			}
+			
+			hasSpecID = [self containsSpecifier:self.savedSpecifiers[@"fakeIslandEnabled"]];
+			if (![self containsSpecifier:self.savedSpecifiers[@"fixHomeScreenLayout"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"fixHomeScreenLayout"]]
+	                       afterSpecifierID:hasSpecID ? @"fakeIslandEnabled" : @"modernStatusBarEnabled" animated:YES];
+			}
+			if (![self containsSpecifier:self.savedSpecifiers[@"fixLockScreenLayout"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"fixLockScreenLayout"]]
+	                       afterSpecifierID:@"fixHomeScreenLayout" animated:YES];
+			}
+			if (![self containsSpecifier:self.savedSpecifiers[@"fakeIslandEnabled"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]]
+	                       afterSpecifierID:@"modernStatusBarEnabled" animated:YES];
+			}
+		} else {
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilityEnabled"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixLockScreenLayout"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixHomeScreenLayout"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]] animated:YES];
+		}
+	}
+	
+	if ([key isEqualToString:@"roundedCornersEnabled"]) {
+		if ([value boolValue]) {
+			if (![self containsSpecifier:self.savedSpecifiers[@"cornerRadiusSlider"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"cornerRadiusSlider"]]
+	                       afterSpecifierID:@"roundedCornersEnabled" animated:YES];
+			}
+		} else {
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"cornerRadiusSlider"]] animated:YES];
+		}
+	}
+	
+	if ([key isEqualToString:@"reachabilityEnabled"]) {
+		if ([value boolValue]) {
+			if (![self containsSpecifier:self.savedSpecifiers[@"reachabilitySwipeHeight"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]]
+	                       afterSpecifierID:@"reachabilityEnabled" animated:YES];
+			}
+		} else {
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]] animated:YES];
+		}
+	}
+	
+	if ([key isEqualToString:@"floatingDockEnabled"]) {
+		if ([value boolValue]) {
+			if (![self containsSpecifier:self.savedSpecifiers[@"hideDockSeparator"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"hideDockSeparator"]]
+	                       afterSpecifierID:@"hideDockBG" animated:YES];
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockLibrary"]]
+	                       afterSpecifierID:@"hideDockSeparator" animated:YES];
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockRecents"]]
+	                       afterSpecifierID:@"floatingDockLibrary" animated:YES];
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"showDockOnAppSwitcher"]]
+	                       afterSpecifierID:@"floatingDockRecents" animated:YES];
+						   
+				if (ReadBoolPreference(@"floatingDockRecents", NO)) {
+					[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]]
+	                       afterSpecifierID:@"floatingDockRecents" animated:YES];
+				}
+						   
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"showDockInApps"]]
+	                       afterSpecifierID:@"controlCenterGesture" animated:YES];
+				
+			}
+		} else {
+            [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"hideDockSeparator"]] animated:YES];
+            [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockLibrary"]] animated:YES];
+            [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockRecents"]] animated:YES];
+            [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"showDockOnAppSwitcher"]] animated:YES];
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"showDockInApps"]] animated:YES];
+		}
+	}
+	if ([key isEqualToString:@"floatingDockRecents"]) {
+		if ([value boolValue]) {
+			if (![self containsSpecifier:self.savedSpecifiers[@"numberOfRecentsOnDock"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]]
+	                       afterSpecifierID:@"floatingDockRecents" animated:YES];
+			}
+		} else {
+			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]] animated:YES];
+		}
+	}
+}
+
+- (void)resetSpecifiers {
+	if (!ReadBoolPreference(@"roundedCornersEnabled", YES)) {
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"cornerRadiusSlider"]] animated:NO];
     }
+	if (!ReadBoolPreference(@"reachabilityEnabled", YES)) {
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]] animated:NO];
+    }
+	if (!ReadBoolPreference(@"floatingDockRecents", NO)) {
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]] animated:NO];
+    }
+	if (!ReadBoolPreference(@"modernGesturesEnabled", YES)) {
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilityEnabled"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixLockScreenLayout"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixHomeScreenLayout"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]] animated:NO];
+    }
+	if (!ReadBoolPreference(@"floatingDockEnabled", YES)) {
+        [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"hideDockSeparator"]] animated:NO];
+        [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockLibrary"]] animated:NO];
+        [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockRecents"]] animated:NO];
+        [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"showDockOnAppSwitcher"]] animated:NO];
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"showDockInApps"]] animated:NO];
+	} else if (!ReadBoolPreference(@"floatingDockRecents", NO)) {
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"numberOfRecentsOnDock"]] animated:NO];
+	}
 }
 
 - (void)resetPreferences {
     NSArray<NSString *> *keys = @[
-        @"enabled", @"homeGesturesEnabled", @"lockScreenLayoutEnabled", @"quickActionsEnabled",
-        @"hideBackNavigationEnabled", @"fakeIslandEnabled",
-        @"roundedCornersEnabled", @"cornerRadius", @"modernStatusBarEnabled",
-        @"homeScreenLayoutEnabled", @"reachabilityEnabled",
+        @"enabled", @"modernGesturesEnabled", @"fixLockScreenLayout", @"quickActionsEnabled",
+        @"hideBackNavigationEnabled", @"fakeIslandEnabled", @"roundedCornersEnabled",
+		@"cornerRadius", @"fixHomeScreenLayout", @"reachabilityEnabled",
         @"reachabilitySwipeHeight", @"iPadSwitcherEnabled", @"floatingDockEnabled",
-        @"controlCenterEnabled"
+		@"floatingDockLibrary",	@"floatingDockRecents",	@"numberOfRecentsOnDock",
+		@"numberOfIconsOnDock", @"hideDockBG", @"hideDockSeparator", @"showDockInApps",
+		@"showDockOnAppSwitcher", @"controlCenterGesture"
     ];
 
     for (NSString *key in keys) {

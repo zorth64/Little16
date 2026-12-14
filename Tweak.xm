@@ -4,27 +4,36 @@
 #define OffsetValue(value, offset) (value + offset)
 #define CGRectSetY(rect, y) CGRectMake(rect.origin.x, y, rect.size.width, rect.size.height)
 #define CGRectOffsetY(rect, y) CGRectMake(rect.origin.x, rect.origin.x + y, rect.size.width, rect.size.height)
+#define SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(n)  ([[[UIDevice currentDevice] systemVersion] compare:n options:NSNumericSearch] != NSOrderedAscending)
+#define SYSTEM_VERSION_LESS_THAN(n)                 ([[[UIDevice currentDevice] systemVersion] compare:n options:NSNumericSearch] == NSOrderedAscending)
 
 static CFStringRef const kLittle16PreferencesDomain = CFSTR("com.zorth64.little16");
 static CFStringRef const kLittle16PreferencesChangedNotification = CFSTR("com.zorth64.little16/preferences.changed");
 
 static BOOL enabled = YES;
-static BOOL homeGesturesEnabled = YES;
-static BOOL lockScreenLayoutEnabled = YES;
+static BOOL modernGesturesEnabled = YES;
+static BOOL fixLockScreenLayout = YES;
 static BOOL quickActionsEnabled = YES;
 static BOOL hideBackNavigationEnabled = YES;
 static BOOL fakeIslandEnabled = YES;
 static BOOL roundedCornersEnabled = YES;
 static CGFloat roundedCornerRadius = 30.0;
-static BOOL modernStatusBarEnabled = YES;
-static BOOL homeScreenLayoutEnabled = YES;
+static BOOL fixHomeScreenLayout = YES;
 static BOOL reachabilityEnabled = YES;
 static CGFloat reachabilitySwipeHeight = 80.0;
 static BOOL iPadSwitcherEnabled = YES;
 static BOOL floatingDockEnabled = YES;
-static BOOL controlCenterEnabled = YES;
+static BOOL floatingDockLibrary = NO;
+static BOOL floatingDockRecents = NO;
+static NSInteger numberOfRecentsOnDock = 3;
+static NSInteger numberOfIconsOnDock = 4;
+static BOOL hideDockBG = NO;
+static BOOL hideDockSeparator = NO;
+static BOOL showDockInApps = NO;
+static BOOL showDockOnAppSwitcher = NO;
+static BOOL controlCenterGesture = YES;
 
-static BOOL Little16BoolPreference(CFStringRef key, BOOL fallback) {
+static BOOL ReadBoolPreference(CFStringRef key, BOOL fallback) {
     CFPropertyListRef value = CFPreferencesCopyAppValue(key, kLittle16PreferencesDomain);
     if (!value) {
         return fallback;
@@ -35,7 +44,18 @@ static BOOL Little16BoolPreference(CFStringRef key, BOOL fallback) {
     return result;
 }
 
-static CGFloat Little16CGFloatPreference(CFStringRef key, CGFloat fallback) {
+static NSInteger ReadIntegerPreference(CFStringRef key, NSInteger fallback) {
+    CFPropertyListRef value = CFPreferencesCopyAppValue(key, kLittle16PreferencesDomain);
+    if (!value) {
+        return fallback;
+    }
+
+    NSInteger result = [(__bridge id)value integerValue];
+    CFRelease(value);
+    return result;
+}
+
+static CGFloat ReadFloatPreference(CFStringRef key, CGFloat fallback) {
     CFPropertyListRef value = CFPreferencesCopyAppValue(key, kLittle16PreferencesDomain);
     if (!value) {
         return fallback;
@@ -46,37 +66,46 @@ static CGFloat Little16CGFloatPreference(CFStringRef key, CGFloat fallback) {
     return result;
 }
 
-static void Little16ReloadPreferences(void) {
-    enabled = Little16BoolPreference(CFSTR("enabled"), YES);
-    homeGesturesEnabled = Little16BoolPreference(CFSTR("homeGesturesEnabled"), YES);
-    lockScreenLayoutEnabled = Little16BoolPreference(CFSTR("lockScreenLayoutEnabled"), YES);
-    quickActionsEnabled = Little16BoolPreference(CFSTR("quickActionsEnabled"), YES);
-    hideBackNavigationEnabled = Little16BoolPreference(CFSTR("hideBackNavigationEnabled"), YES);
-    fakeIslandEnabled = Little16BoolPreference(CFSTR("fakeIslandEnabled"), YES);
-    roundedCornersEnabled = Little16BoolPreference(CFSTR("roundedCornersEnabled"), YES);
-    roundedCornerRadius = Little16CGFloatPreference(CFSTR("roundedCornerRadius"), 30.0);
-    modernStatusBarEnabled = Little16BoolPreference(CFSTR("modernStatusBarEnabled"), YES);
-    homeScreenLayoutEnabled = Little16BoolPreference(CFSTR("homeScreenLayoutEnabled"), YES);
-    reachabilityEnabled = Little16BoolPreference(CFSTR("reachabilityEnabled"), YES);
-    reachabilitySwipeHeight = Little16CGFloatPreference(CFSTR("reachabilitySwipeHeight"), 80.0);
-    iPadSwitcherEnabled = Little16BoolPreference(CFSTR("iPadSwitcherEnabled"), YES);
-    floatingDockEnabled = Little16BoolPreference(CFSTR("floatingDockEnabled"), YES);
-    controlCenterEnabled = Little16BoolPreference(CFSTR("controlCenterEnabled"), YES);
+static void ReloadPreferences(void) {
+    enabled = ReadBoolPreference(CFSTR("enabled"), YES);
+    modernGesturesEnabled = ReadBoolPreference(CFSTR("modernGesturesEnabled"), YES);
+    fixLockScreenLayout = ReadBoolPreference(CFSTR("fixLockScreenLayout"), YES);
+    quickActionsEnabled = ReadBoolPreference(CFSTR("quickActionsEnabled"), YES);
+    hideBackNavigationEnabled = ReadBoolPreference(CFSTR("hideBackNavigationEnabled"), YES);
+    fakeIslandEnabled = ReadBoolPreference(CFSTR("fakeIslandEnabled"), YES);
+    roundedCornersEnabled = ReadBoolPreference(CFSTR("roundedCornersEnabled"), YES);
+    roundedCornerRadius = ReadFloatPreference(CFSTR("roundedCornerRadius"), 30.0);
+    fixHomeScreenLayout = ReadBoolPreference(CFSTR("fixHomeScreenLayout"), YES);
+    reachabilityEnabled = ReadBoolPreference(CFSTR("reachabilityEnabled"), YES);
+    reachabilitySwipeHeight = ReadFloatPreference(CFSTR("reachabilitySwipeHeight"), 80.0);
+    iPadSwitcherEnabled = ReadBoolPreference(CFSTR("iPadSwitcherEnabled"), YES);
+    floatingDockEnabled = ReadBoolPreference(CFSTR("floatingDockEnabled"), YES);
+	floatingDockLibrary = ReadBoolPreference(CFSTR("floatingDockLibrary"), NO);
+	floatingDockRecents = ReadBoolPreference(CFSTR("floatingDockRecents"), NO);
+	numberOfRecentsOnDock = ReadIntegerPreference(CFSTR("numberOfRecentsOnDock"), 3);
+	numberOfIconsOnDock = ReadIntegerPreference(CFSTR("numberOfIconsOnDock"), 4);
+	hideDockBG = ReadBoolPreference(CFSTR("hideDockBG"), NO);
+	hideDockSeparator = ReadBoolPreference(CFSTR("hideDockSeparator"), NO);
+	showDockInApps = ReadBoolPreference(CFSTR("showDockInApps"), NO);
+	showDockOnAppSwitcher = ReadBoolPreference(CFSTR("showDockOnAppSwitcher"), NO);
+    controlCenterGesture = ReadBoolPreference(CFSTR("controlCenterGesture"), YES);
 }
 
 static void Little16PreferencesChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
-    Little16ReloadPreferences();
+    ReloadPreferences();
 }
+
+%group MainGroup
 
 %hook SBHomeGestureSettings
 - (bool)isHomeGestureEnabled {
-    return enabled && homeGesturesEnabled ? YES : %orig;
+    return modernGesturesEnabled ? YES : %orig;
 }
 %end
 
 %hook BSPlatform
 - (NSInteger)homeButtonType {
-	return enabled && homeGesturesEnabled ? 2 : %orig;
+	return modernGesturesEnabled ? 2 : %orig;
 }
 %end
 
@@ -86,25 +115,25 @@ static void Little16PreferencesChanged(CFNotificationCenterRef center, void *obs
 
 %hook CSProminentLayoutController
 - (double)subtitleElementBoundingTopY {
-	return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, -34) : %orig;
+	return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, -34) : %orig;
 }
 - (double)timeElementBoundingTopY {
-	return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, -12) : %orig;
+	return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, -12) : %orig;
 }
 - (double)complicationElementBoundingTopY {
-	return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, 86) : %orig;
+	return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, 86) : %orig;
 }
 +(double)leadingPortraitLayoutInset {
-    return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, 26) : %orig;
+    return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, 26) : %orig;
 }
 %end
 
 %hook CSGraphicComplicationLayoutProvider
 +(double)complicationEdgeInset {
-	return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, 6) : %orig;
+	return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, 6) : %orig;
 }
 +(double)interComplicationSpacingExcludingInnerInset {
-	return enabled && lockScreenLayoutEnabled ? OffsetValue(%orig, 17) : %orig;
+	return modernGesturesEnabled && fixLockScreenLayout ? OffsetValue(%orig, 17) : %orig;
 }
 %end
 
@@ -114,13 +143,13 @@ static void Little16PreferencesChanged(CFNotificationCenterRef center, void *obs
 
 %hook SBHDefaultIconListLayoutProvider
 -(NSUInteger)screenType {
-    return enabled && homeGesturesEnabled ? UIScreen.mainScreen.screenSizeCategory - 1 : %orig;
+    return modernGesturesEnabled ? UIScreen.mainScreen.screenSizeCategory - 1 : %orig;
 }
 %end
 
 %hook CSQuickActionsViewController
 + (BOOL)deviceSupportsButtons {
- 	return enabled && quickActionsEnabled ? YES : %orig;
+ 	return quickActionsEnabled ? YES : %orig;
 }
 %end
 
@@ -132,10 +161,10 @@ static void Little16PreferencesChanged(CFNotificationCenterRef center, void *obs
 
 %hook CSQuickActionsView
 - (BOOL)_prototypingAllowsButtons {
-    return enabled && quickActionsEnabled ? YES : %orig;
+    return quickActionsEnabled ? YES : %orig;
 }
 - (void)_layoutQuickActionButtons {
-    if (!(enabled && quickActionsEnabled)) {
+    if (!(quickActionsEnabled)) {
         %orig;
         return;
     }
@@ -149,7 +178,7 @@ static void Little16PreferencesChanged(CFNotificationCenterRef center, void *obs
 
 %hook _UIStatusBarData
 -(void)setBackNavigationEntry:(id)arg1 {
-    if (enabled && hideBackNavigationEnabled) {
+    if (hideBackNavigationEnabled) {
         return;
     }
     %orig;
@@ -271,14 +300,14 @@ static IslandIconView *iconView = nil;
 %hook _UIRootWindow
 -(void)layoutSubviews {
     %orig;
-    if (enabled && roundedCornersEnabled) {
+    if (roundedCornersEnabled) {
         self.clipsToBounds = YES;
         self._continuousCornerRadius = roundedCornerRadius;
     }
 
 	static IslandContainerView *container = nil;
 
-    if (!(enabled && fakeIslandEnabled)) {
+    if (!(modernGesturesEnabled && fakeIslandEnabled)) {
         container.hidden = YES;
         return;
     }
@@ -333,7 +362,7 @@ static IslandIconView *iconView = nil;
 - (void)handleBiometricEvent:(unsigned long long)event{
     %orig;
 
-	if (!(enabled && fakeIslandEnabled) || !island) {
+	if (!(modernGesturesEnabled && fakeIslandEnabled) || !island) {
 		return;
 	} else {
 		switch (event) {
@@ -367,7 +396,7 @@ static IslandIconView *iconView = nil;
 -(void)_authenticationStateChanged:(id)arg1 {
     %orig;
 
-    if (!(enabled && fakeIslandEnabled)) {
+    if (!(modernGesturesEnabled && fakeIslandEnabled)) {
         return;
     }
 	
@@ -382,29 +411,135 @@ static IslandIconView *iconView = nil;
 
 %hook SBReachabilityBackgroundView
 - (double)_displayCornerRadius {
-    return enabled && roundedCornersEnabled ? roundedCornerRadius : %orig;
+    return roundedCornersEnabled ? roundedCornerRadius : %orig;
 }
 %end
 
+@interface SBMainSwitcherControllerCoordinator : UIViewController
++ (id)sharedInstance;
+- (bool)isAnySwitcherVisible;
+@end
+
+@interface SBMainSwitcherViewController : UIViewController
++ (id)sharedInstance;
+- (bool)isMainSwitcherVisible;
+- (bool)isAnySwitcherVisible;
+- (bool)isSlideOverSwitcherVisible;
+@end
+
 %hook SBFluidSwitcherViewController
+- (BOOL)isFloatingDockGesturePossible {
+	return floatingDockEnabled && showDockInApps ? YES : NO;
+}
+- (BOOL)isFloatingDockSupported {
+    if (@available(iOS 16.0, *)) {
+        if ([[%c(SBMainSwitcherControllerCoordinator) sharedInstance] isAnySwitcherVisible]) {
+			return floatingDockEnabled && showDockInApps && !showDockOnAppSwitcher ? NO : YES;
+        }
+    } else {
+        if ([[%c(SBMainSwitcherViewController) sharedInstance] isMainSwitcherVisible]) {
+			return floatingDockEnabled && showDockInApps && !showDockOnAppSwitcher ? NO : YES;
+        }
+    }
+	return showDockInApps ? YES : NO;
+}
 - (double)displayCornerRadius {
-	return enabled && roundedCornersEnabled ? roundedCornerRadius : %orig;
+	return roundedCornersEnabled ? roundedCornerRadius : %orig;
+}
+%end
+
+@interface SBFloatingDockPlatterView : UIView
+@property (nonatomic) UIView *backgroundView;
+@end
+
+@interface SBIconListView : UIView
+@property (nonatomic) NSString *iconLocation;
+@end
+
+@interface SBFloatingDockController : NSObject
+-(BOOL)_canPresentFloatingDock;
+-(void)_dismissFloatingDockIfPresentedAnimated:(BOOL)arg1 completionHandler:(/*^block*/id)arg2;
+-(void)_presentFloatingDockIfDismissedAnimated:(BOOL)arg1 completionHandler:(/*^block*/id)arg2;
+@end
+
+@interface SBFloatingDockBehaviorAssertion : NSObject
+@property (nonatomic,readonly) unsigned long long level;
+@property (nonatomic, readonly) SBFloatingDockController *floatingDockController;
+-(id)initWithFloatingDockController:(SBFloatingDockController *)arg1 visibleProgress:(double)arg2 animated:(BOOL)arg3 gesturePossible:(BOOL)arg4 atLevel:(unsigned long long)arg5 reason:(id)arg6 withCompletion:(/*^block*/id)arg7;
+@end
+
+@interface SBHomeScreenViewController : UIViewController
+@property (nonatomic) SBFloatingDockBehaviorAssertion *homeScreenFloatingDockAssertion;
+@end
+
+@interface SBIconController : UIViewController
++ (id)sharedInstance;
+@property (nonatomic, readonly) SBFloatingDockController *floatingDockController;
+@property (nonatomic) SBHomeScreenViewController *parentViewController;
+@end
+
+@interface SBBestAppSuggestion : NSObject
+- (BOOL)isHandoff;
+@end
+
+@interface SBFloatingDockSuggestionsModel : NSObject
+@property (nonatomic,readonly) SBBestAppSuggestion * currentAppSuggestion;
+-(void)_reloadRecentsAndSuggestions;
+@end
+
+@interface SpringBoard : UIApplication
+-(BOOL)isShowingHomescreen;
+@end
+
+static void showDock() {
+    if (@available(iOS 16.0, *)) {
+        [[[((SBHomeScreenViewController *)[[%c(SBIconController) sharedInstance] parentViewController]) homeScreenFloatingDockAssertion] floatingDockController] _presentFloatingDockIfDismissedAnimated:YES completionHandler:nil];
+    } else {
+        [[[%c(SBIconController) sharedInstance] floatingDockController] _presentFloatingDockIfDismissedAnimated:YES completionHandler:nil];
+    }
+}
+
+static void hideDock() {
+    if (@available(iOS 16.0, *)) {
+        if (![((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen]) [[[((SBHomeScreenViewController *)[[%c(SBIconController) sharedInstance] parentViewController]) homeScreenFloatingDockAssertion] floatingDockController] _dismissFloatingDockIfPresentedAnimated:YES completionHandler:nil];
+    } else {
+        if (![((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen]) [[[%c(SBIconController) sharedInstance] floatingDockController] _dismissFloatingDockIfPresentedAnimated:YES completionHandler:nil];
+    }
+}
+
+%hook SBMainSwitcherControllerCoordinator
+-(void)layoutStateTransitionCoordinator:(id)arg1 transitionDidBeginWithTransitionContext:(id)arg2 {
+    %orig;
+    if (floatingDockEnabled && !showDockOnAppSwitcher) {
+        if ([((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen] && ![[%c(SBMainSwitcherControllerCoordinator) sharedInstance] isAnySwitcherVisible]) showDock();
+        if (![((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen] && [[%c(SBMainSwitcherControllerCoordinator) sharedInstance] isAnySwitcherVisible]) hideDock();
+    }
+}
+%end
+
+%hook SBMainSwitcherViewController
+-(void)layoutStateTransitionCoordinator:(id)arg1 transitionDidBeginWithTransitionContext:(id)arg2 {
+    %orig;
+    if (floatingDockEnabled && !showDockOnAppSwitcher) {
+        if ([((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen] && ![[%c(SBMainSwitcherViewController) sharedInstance] isMainSwitcherVisible]) showDock();
+        if (![((SpringBoard *)[%c(SpringBoard) sharedApplication]) isShowingHomescreen] && [[%c(SBMainSwitcherViewController) sharedInstance] isMainSwitcherVisible]) hideDock();
+    }
 }
 %end
 
 %hook _UIStatusBarVisualProvider_iOS
 + (Class)class {
-    return enabled && modernStatusBarEnabled ? %c(_UIStatusBarVisualProvider_Split828) : %orig;
+    return modernGesturesEnabled ? %c(_UIStatusBarVisualProvider_Split828) : %orig;
 }
 %end
 
 %hook _UIStatusBarVisualProvider_FixedSplit
 +(double)height {
-	return enabled && modernStatusBarEnabled ? 20 : %orig;
+	return modernGesturesEnabled ? 20 : %orig;
 }
 +(CGSize)notchSize {
 	CGSize size = %orig;
-	if (!(enabled && modernStatusBarEnabled)) {
+	if (!(modernGesturesEnabled)) {
 		return size;
 	}
 	size.width -= 30;
@@ -413,7 +548,7 @@ static IslandIconView *iconView = nil;
 }
 -(NSDirectionalEdgeInsets)leadingEdgeInsets {
     NSDirectionalEdgeInsets insets = %orig;
-	if (!(enabled && modernStatusBarEnabled)) {
+	if (!(modernGesturesEnabled)) {
 		return insets;
 	}
 	insets.top += 5.0;
@@ -424,7 +559,7 @@ static IslandIconView *iconView = nil;
 }
 -(NSDirectionalEdgeInsets)trailingEdgeInsets {
     NSDirectionalEdgeInsets insets = %orig;
-	if (!(enabled && modernStatusBarEnabled)) {
+	if (!(modernGesturesEnabled)) {
 		return insets;
 	}
 	insets.top += 5.0;
@@ -446,17 +581,17 @@ static IslandIconView *iconView = nil;
 
 %hook _UIStatusBarVisualProvider_Split828
 +(double)leadingCenteringOffset {
-	return enabled && modernStatusBarEnabled ? %orig + 26.0 : %orig;
+	return modernGesturesEnabled ? %orig + 26.0 : %orig;
 }
 +(double)pillCenteringOffset {
-	return enabled && modernStatusBarEnabled ? %orig - 20.0 : %orig;
+	return modernGesturesEnabled ? %orig - 20.0 : %orig;
 }
 %end
 
 %hook SBIconListGridLayoutConfiguration
 - (UIEdgeInsets)portraitLayoutInsets { 
     UIEdgeInsets const x = %orig;
-	if (!(enabled && homeScreenLayoutEnabled)) {
+	if (!(modernGesturesEnabled && fixHomeScreenLayout)) {
 		return x;
 	}
 	NSUInteger const countRows = MSHookIvar<NSUInteger>(self, "_numberOfPortraitRows");
@@ -466,12 +601,29 @@ static IslandIconView *iconView = nil;
     return UIEdgeInsetsMake(x.top+19, x.left, x.bottom-10, x.right);
     // return UIEdgeInsetsMake(x.top+10, x.left, x.bottom-8, x.right);
 }
+- (unsigned long long)numberOfPortraitColumns {
+    unsigned long long x = %orig;
+	NSUInteger const countRows = MSHookIvar<NSUInteger>(self, "_numberOfPortraitRows");
+    if (countRows == 1 && x == 4) {
+        return numberOfIconsOnDock;
+    }
+    return x;
+}
+%end
+
+%hook SBIconListView
+- (unsigned long long)maximumIconCount {
+    if ([self.iconLocation isEqual:@"SBIconLocationDock" ]) {
+        return numberOfIconsOnDock;
+    }
+    return %orig;
+}
 %end
 
 %hook SBTodayViewController
 -(UIEdgeInsets)_effectiveLayoutInsets {
 	UIEdgeInsets insets = %orig;
-	if (!(enabled && homeScreenLayoutEnabled)) {
+	if (!(modernGesturesEnabled && fixHomeScreenLayout)) {
 		return insets;
 	}
 	insets.top -= 29;
@@ -490,26 +642,63 @@ static IslandIconView *iconView = nil;
 
 %hook SBReachabilitySettings
 - (void)setSystemWideSwipeDownHeight:(double) systemWideSwipeDownHeight { 
-    %orig(enabled && reachabilityEnabled ? reachabilitySwipeHeight : systemWideSwipeDownHeight);
+    %orig(modernGesturesEnabled && reachabilityEnabled ? reachabilitySwipeHeight : systemWideSwipeDownHeight);
 }
 %end
 
 %hook SBAppSwitcherSettings
 -(void)setSwitcherStyle:(NSInteger)arg1 {
-    return %orig(enabled && iPadSwitcherEnabled ? 2 : arg1);
+    return %orig(iPadSwitcherEnabled ? 2 : arg1);
 }
 %end
 
 %hook SBFloatingDockController
 + (BOOL)isFloatingDockSupported {
-	return enabled && floatingDockEnabled ? YES : %orig;
+	return floatingDockEnabled ? YES : %orig;
+}
+%end
+
+%hook SBFloatingDockPlatterView
+- (void)setBackgroundView:(id)arg1 {
+	%orig;
+	if (floatingDockEnabled && hideDockBG) {
+		self.backgroundView.hidden = YES;
+	}
+}
+%end
+
+%hook SBDockView
+-(void)setBackgroundAlpha:(double)arg1 {
+	%orig(!floatingDockEnabled && hideDockBG ? 0 : arg1);
+}
+%end
+
+%hook SBFloatingDockView
+- (void)updateDividerVisualStyling {
+    if (floatingDockEnabled && hideDockSeparator) return;
+    %orig;
+}
+%end
+
+%hook SBFloatingDockDefaults
+- (void)setRecentsEnabled:(BOOL)arg1 {
+    %orig(floatingDockEnabled && floatingDockRecents ? YES : NO);
+}
+- (BOOL)recentsEnabled {
+    return floatingDockEnabled && floatingDockRecents ? YES : NO;
+}
+- (void)setAppLibraryEnabled:(BOOL)arg1 {
+	%orig(floatingDockEnabled && floatingDockLibrary ? YES : NO);
+}
+- (BOOL)appLibraryEnabled {
+    return floatingDockEnabled && floatingDockLibrary ? YES : NO;
 }
 %end
 
 %hook CSCombinedListViewController
 - (UIEdgeInsets)_listViewDefaultContentInsets {
     UIEdgeInsets orig = %orig;
-	if (!(enabled && controlCenterEnabled)) {
+	if (!(controlCenterGesture)) {
 		return orig;
 	}
 
@@ -520,7 +709,7 @@ static IslandIconView *iconView = nil;
 
 %hook CCUIHeaderPocketView
 - (void)setFrame:(CGRect)frame {
-    %orig(enabled && controlCenterEnabled ? CGRectSetY(frame, frame.origin.y) : frame);
+    %orig(controlCenterGesture ? CGRectSetY(frame, frame.origin.y) : frame);
 }
 - (void)setCompactScaleTransform:(CGAffineTransform)arg1 {
     %orig;
@@ -529,17 +718,65 @@ static IslandIconView *iconView = nil;
 
 %hook CCSControlCenterDefaults
 - (unsigned long long)_defaultPresentationGesture {
-    return enabled && controlCenterEnabled ? 1 : %orig;
+    return controlCenterGesture ? 1 : %orig;
 }
 %end
 
 %hook SBControlCenterController
 - (unsigned long long)presentingEdge {
-    return enabled && controlCenterEnabled ? 1 : %orig;
+    return controlCenterGesture ? 1 : %orig;
 }
 %end
 
+%hook SpringBoard
+- (void)applicationDidFinishLaunching:(UIApplication *)application {
+    %orig;
+    ReloadPreferences();
+}
+%end
+
+%end
+
+%group Recents16
+%hook SBFloatingDockSuggestionsModel
+- (id)initWithMaximumNumberOfSuggestions:(NSUInteger)arg1 iconController:(id)arg2 recentsController:(id)arg3 recentsDataStore:(id)arg4 recentsDefaults:(id)arg5 floatingDockDefaults:(id)arg6 appSuggestionManager:(id)arg7 applicationController:(id)arg8 {
+    return %orig((floatingDockEnabled ? numberOfRecentsOnDock : arg1),arg2,arg3,arg4,arg5,arg6,arg7,arg8);
+}
+-(unsigned long long)maxSuggestions {
+    return floatingDockEnabled ? numberOfRecentsOnDock : %orig;
+}
+%end
+
+%hook SBFloatingDockSuggestionsViewController
+-(id)initWithNumberOfRecents:(unsigned long long)arg1 iconController:(id)arg2 applicationController:(id)arg3 layoutStateTransitionCoordinator:(id)arg4 suggestionsModel:(id)arg5 iconViewProvider:(id)arg6 {
+    return %orig((floatingDockEnabled ? numberOfRecentsOnDock : arg1),arg2,arg3,arg4,arg5,arg6);
+}
+%end
+%end
+
+%group Recents15
+%hook SBFloatingDockSuggestionsModel
+-(id)initWithMaximumNumberOfSuggestions:(unsigned long long)arg1 iconController:(id)arg2 recentsController:(id)arg3 recentsDataStore:(id)arg4 recentsDefaults:(id)arg5 floatingDockDefaults:(id)arg6 appSuggestionManager:(id)arg7 analyticsClient:(id)arg8 applicationController:(id)arg9 {
+    return %orig((floatingDockEnabled ? numberOfRecentsOnDock : arg1),arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9);
+}
+-(unsigned long long)maxSuggestions {
+    return floatingDockEnabled ? numberOfRecentsOnDock : %orig;
+}
+%end
+
+%hook SBFloatingDockSuggestionsViewController
+-(id)initWithNumberOfRecents:(unsigned long long)arg1 iconController:(id)arg2 applicationController:(id)arg3 layoutStateTransitionCoordinator:(id)arg4 suggestionsModel:(id)arg5 iconViewProvider:(id)arg6 {
+    return %orig((floatingDockEnabled ? numberOfRecentsOnDock : arg1),arg2,arg3,arg4,arg5,arg6);
+}
+%end
+%end
+
 %ctor {
-    Little16ReloadPreferences();
+    ReloadPreferences();
     CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL, Little16PreferencesChanged, kLittle16PreferencesChangedNotification, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+	
+	if (enabled) %init(MainGroup);
+	
+	if (enabled && SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(@"16.0")) %init(Recents16);
+    if (enabled && SYSTEM_VERSION_LESS_THAN(@"16.0")) %init(Recents15);
 }
