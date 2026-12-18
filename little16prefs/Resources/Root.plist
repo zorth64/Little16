@@ -197,6 +197,20 @@
 			<true/>
 			<key>defaults</key>
 			<string>com.zorth64.little16</string>
+			<key>id</key>
+			<string>hideBatteryPercentage</string>
+			<key>key</key>
+			<string>hideBatteryPercentage</string>
+			<key>label</key>
+			<string>Hide Battery Percentage</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.zorth64.little16</string>
 			<key>key</key>
 			<string>hideBackNavigationEnabled</string>
 			<key>label</key>
@@ -452,7 +466,7 @@
 			<key>footerAlignment</key>
 			<string>1</string>
 			<key>footerText</key>
-			<string>Little16 1.1.0</string>
+			<string>Little16 1.1.1</string>
 		</dict>
 		<dict>
 			<key>cell</key>

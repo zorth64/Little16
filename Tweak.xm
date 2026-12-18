@@ -15,6 +15,7 @@ static BOOL modernGesturesEnabled = YES;
 static BOOL fixLockScreenLayout = YES;
 static BOOL quickActionsEnabled = YES;
 static BOOL hideBackNavigationEnabled = YES;
+static BOOL hideBatteryPercentage = YES;
 static BOOL fakeIslandEnabled = YES;
 static BOOL roundedCornersEnabled = YES;
 static CGFloat roundedCornerRadius = 30.0;
@@ -72,6 +73,7 @@ static void ReloadPreferences(void) {
     fixLockScreenLayout = ReadBoolPreference(CFSTR("fixLockScreenLayout"), YES);
     quickActionsEnabled = ReadBoolPreference(CFSTR("quickActionsEnabled"), YES);
     hideBackNavigationEnabled = ReadBoolPreference(CFSTR("hideBackNavigationEnabled"), YES);
+	hideBatteryPercentage = ReadBoolPreference(CFSTR("hideBatteryPercentage"), YES);
     fakeIslandEnabled = ReadBoolPreference(CFSTR("fakeIslandEnabled"), YES);
     roundedCornersEnabled = ReadBoolPreference(CFSTR("roundedCornersEnabled"), YES);
     roundedCornerRadius = ReadFloatPreference(CFSTR("roundedCornerRadius"), 30.0);
@@ -531,6 +533,9 @@ static void hideDock() {
 + (Class)class {
     return modernGesturesEnabled ? %c(_UIStatusBarVisualProvider_Split828) : %orig;
 }
++(double)cornerRadius {
+	return 30.0;
+}
 %end
 
 %hook _UIStatusBarVisualProvider_FixedSplit
@@ -728,13 +733,81 @@ static void hideDock() {
 }
 %end
 
+@interface _UIBatteryView : UIView
+@property (readonly, nonatomic, getter=isLowBattery) BOOL lowBattery;
+@property (retain, nonatomic) UIImageView *ampereImageView;
+@property (retain, nonatomic) UILabel *percentageLabel;
+@property (retain, nonatomic) CALayer *fillLayer;
+@property (retain, nonatomic) CALayer *pinLayer; 
+@property (retain, nonatomic) CALayer *bodyLayer;
+@property (readonly, nonatomic) CAShapeLayer *bodyShapeLayer;
+@property (copy, nonatomic) UIColor *pinColor;
+@property (copy, nonatomic) UIColor *bodyColor;
+@property (nonatomic) CGFloat pinColorAlpha; 
+@property (nonatomic) CGFloat bodyColorAlpha;
+@property (nonatomic) CGFloat chargePercent;
+@property (nonatomic) BOOL saverModeActive;
+@property (nonatomic) NSInteger chargingState;
+@property (nonatomic) NSInteger iconSize;
+- (CGRect)_bodyRectForTraitCollection:(id)arg0;
+- (struct CGRect )_updateBodyLayers;
+- (id)_batteryFillColor;
+- (id)_batteryTextColor;
+- (id)_batteryUnfilledColor;
+- (void)_updateBatteryFillColor;
+- (void)_updatePercentage;
+- (void)_updatePercentageFont;
+-(BOOL)_shouldShowBolt;
+- (id)initWithSizeCategory:(NSInteger)arg0;
+@end
+
+@interface _UIStaticBatteryView : _UIBatteryView
+- (void)setShowsPercentage:(BOOL)arg0;
+@end
+
+%end
+
+%group Battery16
+%hook BCUIRowView
+- (void)_configurePercentChargeLabelIfNecessary {
+	if (!hideBatteryPercentage) {
+		%orig;
+	}
+}
+%end
+
+%hook _UIStatusBarDataBatteryEntry
+- (NSString *)detailString {
+	return hideBatteryPercentage ? @"" : %orig;
+}
+%end
+
+%hook _UIStatusBarStringView  
+- (void)setText:(NSString *)text {
+	if (hideBatteryPercentage && [text containsString:@"%"]) 
+      return;
+    else 
+       %orig(text);
+}     
+%end
+
+%hook _UIStaticBatteryView
+- (void)setShowsPercentage:(BOOL)arg0 {
+	%orig(hideBatteryPercentage ? YES : arg0);
+}
+- (void)_createFillLayer {
+	%orig;
+	if(hideBatteryPercentage)
+		[self setShowsPercentage:YES];
+}
+%end
+
 %hook SpringBoard
 - (void)applicationDidFinishLaunching:(UIApplication *)application {
     %orig;
     ReloadPreferences();
 }
 %end
-
 %end
 
 %group Recents16
@@ -777,6 +850,7 @@ static void hideDock() {
 	
 	if (enabled) %init(MainGroup);
 	
+	if (enabled && SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(@"16.0")) %init(Battery16);
 	if (enabled && SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(@"16.0")) %init(Recents16);
     if (enabled && SYSTEM_VERSION_LESS_THAN(@"16.0")) %init(Recents15);
 }

@@ -1,8 +1,8 @@
 Package: com.zorth64.little16
 Name: Little16
 Depends: mobilesubstrate, preferenceloader
-Version: 1.1.0
-Architecture: iphoneos-arm64
+Version: 1.1.1
+Architecture: iphoneos-arm
 Description: Modern gestures and look for older iPhones
 Maintainer: zorth64
 Author: zorth64

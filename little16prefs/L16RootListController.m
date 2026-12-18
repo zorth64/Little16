@@ -3,6 +3,15 @@
 
 #include <rootless.h>
 
+#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+#include <roothide.h>
+#endif
+
+#ifndef kCFCoreFoundationVersionNumber_iOS_16_0
+#define kCFCoreFoundationVersionNumber_iOS_16_0 1946.10
+#endif
+#define kSLSystemVersioniOS16 kCFCoreFoundationVersionNumber >= kCFCoreFoundationVersionNumber_iOS_16_0
+
 static CFStringRef const kLittle16PreferencesDomain = CFSTR("com.zorth64.little16");
 static CFStringRef const kLittle16PreferencesChangedNotification = CFSTR("com.zorth64.little16/preferences.changed");
 
@@ -45,7 +54,12 @@ static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
     self = [super init];
 
     if (self) {
+		
+		#ifdef THEOS_PACKAGE_SCHEME_ROOTHIDE
+		NSBundle *bundle = [NSBundle bundleWithPath:jbroot(ROOT_PATH_NS(@"/Library/PreferenceBundles/Little16.bundle"))];
+		#else
 		NSBundle *bundle = [NSBundle bundleWithPath:ROOT_PATH_NS(@"/Library/PreferenceBundles/Little16.bundle")];
+		#endif
 		
         self.respringButton = [[UIBarButtonItem alloc] initWithTitle:@"Respring"
                                     style:UIBarButtonItemStylePlain
@@ -208,6 +222,10 @@ static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
 				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"fixLockScreenLayout"]]
 	                       afterSpecifierID:@"fixHomeScreenLayout" animated:YES];
 			}
+			if (kSLSystemVersioniOS16 && ![self containsSpecifier:self.savedSpecifiers[@"hideBatteryPercentage"]]) {
+				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"hideBatteryPercentage"]]
+	                       afterSpecifierID:@"fixLockScreenLayout" animated:YES];
+			}
 			if (![self containsSpecifier:self.savedSpecifiers[@"fakeIslandEnabled"]]) {
 				[self insertContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]]
 	                       afterSpecifierID:@"modernStatusBarEnabled" animated:YES];
@@ -215,6 +233,8 @@ static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
 		} else {
 			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilityEnabled"]] animated:YES];
 			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"reachabilitySwipeHeight"]] animated:YES];
+			if (kSLSystemVersioniOS16)
+				[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"hideBatteryPercentage"]] animated:YES];
 			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixLockScreenLayout"]] animated:YES];
 			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixHomeScreenLayout"]] animated:YES];
 			[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]] animated:YES];
@@ -302,6 +322,8 @@ static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
 		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fixHomeScreenLayout"]] animated:NO];
 		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"fakeIslandEnabled"]] animated:NO];
     }
+	if (!(kSLSystemVersioniOS16 && ReadBoolPreference(@"modernGesturesEnabled", YES)))
+		[self removeContiguousSpecifiers:@[self.savedSpecifiers[@"hideBatteryPercentage"]] animated:NO];
 	if (!ReadBoolPreference(@"floatingDockEnabled", YES)) {
         [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"hideDockSeparator"]] animated:NO];
         [self removeContiguousSpecifiers:@[self.savedSpecifiers[@"floatingDockLibrary"]] animated:NO];
@@ -317,8 +339,8 @@ static BOOL ReadBoolPreference(NSString *key, BOOL fallback) {
 - (void)resetPreferences {
     NSArray<NSString *> *keys = @[
         @"enabled", @"modernGesturesEnabled", @"fixLockScreenLayout", @"quickActionsEnabled",
-        @"hideBackNavigationEnabled", @"fakeIslandEnabled", @"roundedCornersEnabled",
-		@"cornerRadius", @"fixHomeScreenLayout", @"reachabilityEnabled",
+        @"hideBackNavigationEnabled", @"hideBatteryPercentage", @"fakeIslandEnabled",
+		@"roundedCornersEnabled", @"cornerRadius", @"fixHomeScreenLayout", @"reachabilityEnabled",
         @"reachabilitySwipeHeight", @"iPadSwitcherEnabled", @"floatingDockEnabled",
 		@"floatingDockLibrary",	@"floatingDockRecents",	@"numberOfRecentsOnDock",
 		@"numberOfIconsOnDock", @"hideDockBG", @"hideDockSeparator", @"showDockInApps",
